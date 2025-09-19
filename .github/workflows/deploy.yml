@@ -1,0 +1,22 @@
+name: Deploy 🚀
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.x'
+      - run: dotnet restore ./BookManager/BookManager.csproj
+      - run: dotnet build ./BookManager/BookManager.csproj --no-restore --configuration Release
+      - run: dotnet test ./BookManager/BookManager.csproj --no-build --verbosity normal
